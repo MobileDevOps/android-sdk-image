@@ -1,12 +1,14 @@
 # Docker image for Android SDK
 Docker image to build an Android app `*.apk`.
-The image contains the latest [Android SDK tools](https://developer.android.com/studio#cmdline-tools), [Gradle 9.6.1](https://gradle.org/releases/) and the Android SDK platform packages from [packages.txt](packages.txt):
+The image contains the latest [Android SDK tools](https://developer.android.com/studio#cmdline-tools), [Gradle 9.9.4](https://gradle.org/releases/), OpenJDK 25 (default) and 21, and the Android SDK platform packages from [packages.txt](packages.txt):
 
 
+* build-tools;37.0.0
 * build-tools;36.1.0
-* build-tools;35.0.1
+* platforms;android-37.2
+* platforms;android-37.0
+* platforms;android-36.1
 * platforms;android-36
-* platforms;android-35
 * platform-tools
 * extras;android;m2repository
 * extras;google;google_play_services
@@ -14,6 +16,24 @@ The image contains the latest [Android SDK tools](https://developer.android.com/
 * add-ons;addon-google_apis-google-24
 
 The [releases tags](https://github.com/mobiledevops/android-sdk-image/releases) are oriented on the base of the *Build Tools* version from [packages.txt](packages.txt).
+
+### Java version
+
+Gradle runs with OpenJDK 25, which requires Gradle 9.1 or newer. For projects with an older Gradle wrapper, switch to OpenJDK 21:
+
+```
+export JAVA_HOME=/usr/lib/jvm/jdk-21
+```
+
+### Platforms
+
+The image is available for `linux/amd64` and `linux/arm64`.
+
+Google provides the Linux binaries of the SDK *Build Tools* and *Platform Tools* (e.g. `aidl`, `zipalign`, `adb`) only for x86_64. The `arm64` image contains the required x86_64 libraries, but the host has to support x86_64 emulation. Docker Desktop supports it by default. On a Linux arm64 host, install it with:
+
+```
+docker run --privileged --rm tonistiigi/binfmt --install amd64
+```
 
 ## Usage
 
@@ -33,7 +53,7 @@ version: 2.1
 jobs:
   build:
     docker: 
-      - image: mobiledevops/android-sdk-image:36.1.0
+      - image: mobiledevops/android-sdk-image:37.0.0
     steps:
       - checkout
       - run:
@@ -60,7 +80,7 @@ services:
   - docker
 
 env:
-  - DOCKER_IMAGE=mobiledevops/android-sdk-image:36.1.0
+  - DOCKER_IMAGE=mobiledevops/android-sdk-image:37.0.0
 
 before_install:
   - docker pull $DOCKER_IMAGE
@@ -82,7 +102,7 @@ Example:
 
 ```
 # .gitlab-ci.yml
-image: mobiledevops/android-sdk-image:36.1.0
+image: mobiledevops/android-sdk-image:37.0.0
 
 stages:
     - build
@@ -96,6 +116,10 @@ release_build:
 ```
 
 Example Project: https://gitlab.com/mobiledevops/android-ci-demo
+
+## Development
+
+`make test` builds the image and uses it to build the Android sample app in [test](test).
 
 ---
 
