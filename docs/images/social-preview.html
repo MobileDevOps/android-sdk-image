@@ -1,0 +1,60 @@
+<!doctype html>
+<!-- Source of social-preview.png (1280x640). Render it with: make social-preview -->
+<!-- Keep all content inside x 77-1195 and y 103-537, only the background and the sea reach the edges. -->
+<html lang="en">
+<meta charset="utf-8">
+<title>Social preview</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@700&family=Roboto+Mono:wght@500&display=block">
+<style>
+  @font-face { font-family: "DejaVu Sans"; src: url(https://cdn.jsdelivr.net/npm/dejavu-fonts-ttf@2.37.3/ttf/DejaVuSans.ttf); }
+  @font-face { font-family: "DejaVu Sans"; font-weight: 700; src: url(https://cdn.jsdelivr.net/npm/dejavu-fonts-ttf@2.37.3/ttf/DejaVuSans-Bold.ttf); }
+  * { box-sizing: border-box; margin: 0; }
+  body { width: 1280px; height: 640px; overflow: hidden; position: relative; background: #e3f4fc; font-family: "DejaVu Sans", sans-serif; }
+  svg { position: absolute; inset: 0; }
+  .text { position: absolute; left: 77px; top: 95px; white-space: nowrap; }
+  h1 { font-size: 56px; line-height: 67px; font-weight: 700; color: #06304a; }
+  h1 span { color: #007db5; }
+  p { font-size: 23.5px; line-height: 31px; color: #06304a; }
+  .description { margin-top: 37px; }
+  .muted { margin-top: 12px; color: #4a6b80; }
+  .url { margin-top: 38px; font-size: 18px; color: #4a6b80; }
+  code { position: absolute; left: 77px; bottom: 102px; color: #fff; font: 500 25px "Roboto Mono", monospace; }
+</style>
+<svg viewBox="0 0 1280 640" xmlns="http://www.w3.org/2000/svg">
+  <!-- whale and cargo -->
+  <g transform="translate(270 18) scale(.9)">
+    <path fill="#009bdb" d="M396 385H805C845 385 873 375 889 363C868 330 868 290 895 254C925 273 944 300 944 326C975 317 1008 320 1027 338C1012 378 975 393 931 392C880 510 780 597 610 597C460 597 390 510 396 385Z"/>
+    <g font-family="Lexend" font-weight="700" font-size="30" text-anchor="middle">
+      <g id="boxes">
+        <rect x="410" y="317" width="186" height="66" rx="5" fill="#06304a"/>
+        <rect x="410" y="248" width="186" height="66" rx="5" fill="#ffc83d"/>
+        <rect x="410" y="179" width="186" height="66" rx="5" fill="#ff7a59"/>
+      </g>
+      <g stroke-width="4" stroke-linecap="round" opacity=".3">
+        <path stroke="#fff" d="M424 331v38M436 331v38M570 331v38M582 331v38"/>
+        <path stroke="#06304a" d="M424 262v38M436 262v38M570 262v38M582 262v38M424 193v38M436 193v38M570 193v38M582 193v38"/>
+      </g>
+      <text x="503" y="361" fill="#fff">SDK</text>
+      <text x="503" y="292" fill="#06304a">JDK</text>
+      <text x="503" y="223" fill="#06304a">Gradle</text>
+    </g>
+    <g transform="translate(290 131) scale(.66)" fill="#7ac35a">
+      <path d="M538 144a102 90 0 0 1 204 0z"/>
+      <path d="M577 37l17 29M703 37l-17 29" stroke="#7ac35a" stroke-width="8" stroke-linecap="round"/>
+      <circle cx="593" cy="100" r="9" fill="#e3f4fc"/><circle cx="687" cy="100" r="9" fill="#e3f4fc"/>
+      <path d="M538 151h204v140a24 24 0 0 1-24 24H562a24 24 0 0 1-24-24z"/>
+      <rect x="484" y="147" width="46" height="135" rx="23"/><rect x="750" y="147" width="46" height="135" rx="23"/>
+      <rect x="579" y="290" width="46" height="95" rx="23"/><rect x="655" y="290" width="46" height="95" rx="23"/>
+    </g>
+  </g>
+  <!-- sea -->
+  <path fill="#06304a" d="M0 478q40-22 80 0t80 0 80 0 80 0 80 0 80 0 80 0 80 0 80 0 80 0 80 0 80 0 80 0 80 0 80 0 80 0V640H0z"/>
+</svg>
+<div class="text">
+  <h1>Android SDK<br><span>Docker Image</span></h1>
+  <p class="description">Build Android apps in any CI<br>or on your own machine.</p>
+  <p class="muted">SDK, JDK and Gradle · amd64 and arm64</p>
+  <p class="url">github.com/mobiledevops/android-sdk-image</p>
+</div>
+<code>docker pull mobiledevops/android-sdk-image</code>
+</html>

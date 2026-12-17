@@ -1,128 +1,182 @@
+![Android SDK Docker Image: build Android apps in any CI or on your own machine](docs/images/social-preview.png)
+
 # Docker image for Android SDK
-Docker image to build an Android app `*.apk`.
-The image contains the latest [Android SDK tools](https://developer.android.com/studio#cmdline-tools), [Gradle 9.9.4](https://gradle.org/releases/), OpenJDK 25 (default) and 21, and the Android SDK platform packages from [packages.txt](packages.txt):
 
+[![Build](https://github.com/MobileDevOps/android-sdk-image/actions/workflows/staging.yaml/badge.svg)](https://github.com/MobileDevOps/android-sdk-image/actions/workflows/staging.yaml)
+[![Docker image version](https://img.shields.io/docker/v/mobiledevops/android-sdk-image?sort=semver&label=version)](https://hub.docker.com/r/mobiledevops/android-sdk-image/tags)
+[![Docker pulls](https://img.shields.io/docker/pulls/mobiledevops/android-sdk-image)](https://hub.docker.com/r/mobiledevops/android-sdk-image)
+[![License: MIT](https://img.shields.io/github/license/MobileDevOps/android-sdk-image)](LICENSE)
 
-* build-tools;37.0.0
-* build-tools;36.1.0
-* platforms;android-37.2
-* platforms;android-37.0
-* platforms;android-36.1
-* platforms;android-36
-* platform-tools
-* extras;android;m2repository
-* extras;google;google_play_services
-* extras;google;m2repository
-* add-ons;addon-google_apis-google-24
+Docker image with the Android SDK, OpenJDK and Gradle, ready to build Android apps on your machine or in your CI pipeline.
 
-The [releases tags](https://github.com/mobiledevops/android-sdk-image/releases) are oriented on the base of the *Build Tools* version from [packages.txt](packages.txt).
+## Quick start
 
-### Java version
+Run this in the root folder of your Android project:
 
-Gradle runs with OpenJDK 25, which requires Gradle 9.1 or newer. For projects with an older Gradle wrapper, switch to OpenJDK 21:
-
-```
-export JAVA_HOME=/usr/lib/jvm/jdk-21
+```sh
+docker run --rm -v "$PWD:/home/mobiledevops/app" \
+  mobiledevops/android-sdk-image:37.0.0 \
+  ./gradlew assembleRelease
 ```
 
-### Platforms
+The build output is in your project folder, for example in `app/build/outputs/apk/release`. The container runs as `root`, so on a Linux host the created files belong to `root`.
 
-The image is available for `linux/amd64` and `linux/arm64`.
+## What's inside
 
-Google provides the Linux binaries of the SDK *Build Tools* and *Platform Tools* (e.g. `aidl`, `zipalign`, `adb`) only for x86_64. The `arm64` image contains the required x86_64 libraries, but the host has to support x86_64 emulation. Docker Desktop supports it by default. On a Linux arm64 host, install it with:
+| Component | Version |
+|---|---|
+| Ubuntu | 26.04 LTS |
+| OpenJDK | 25 (default), 21 |
+| Gradle | 9.9.4 |
+| Android SDK Command-line Tools | 24.0 |
+| Android SDK Build Tools | 37.0.0, 36.1.0 |
+| Android SDK Platforms | 37.2, 37.0, 36.1, 36 |
+| Android SDK Platform Tools | latest at build time (37.0.3 in image `37.0.0`) |
 
-```
-docker run --privileged --rm tonistiigi/binfmt --install amd64
-```
+Git, curl, zip, Python 3, Cargo, LLDB and a C/C++ toolchain are also installed. The NDK and the Android Emulator are not included.
 
-## Usage
+[packages.txt](packages.txt) lists all installed SDK packages. They also include the legacy Support Repository, Google Repository, Google Play services and the Google APIs add-on for API level 24.
 
-The image can be used on different cloud build services or own hosted pipeline solutions like Travis CI, CircleCI or GitLab CI/CD.
+### Tags
 
-### CircleCI
+[Image tags](https://hub.docker.com/r/mobiledevops/android-sdk-image/tags) follow the version of the newest included Build Tools. `latest` points to the most recent release. Use a fixed version in your CI, so that a new release doesn't change your build.
 
-CircleCI supports the direct specification of a Docker image and checks out the source code in it: https://circleci.com/docs/2.0/circleci-images/
+## Use it in your CI
 
-Therefore you execute your CI script directly in the container.
+### GitHub Actions
 
-Example:
+```yaml
+# .github/workflows/build.yaml
+name: Build
 
-```
-# .circleci/config.yml
-version: 2.1
+on: push
+
 jobs:
   build:
-    docker: 
-      - image: mobiledevops/android-sdk-image:37.0.0
+    runs-on: ubuntu-latest
+    container: mobiledevops/android-sdk-image:37.0.0
     steps:
-      - checkout
-      - run:
-          name: Android Build
-          command: ./gradlew clean assembleRelease
+      - uses: actions/checkout@v7
+      - run: ./gradlew assembleRelease
 ```
 
-Example Project: https://github.com/mobiledevops/android-ci-demo
+[Running jobs in a container](https://docs.github.com/en/actions/how-tos/write-workflows/choose-where-workflows-run/run-jobs-in-a-container)
 
-### Travis CI 
+### GitLab CI/CD
 
-To use a Docker container on Travis CI, you have to pull, run and execute it manually because Travis CI has no Docker executor: https://docs.travis-ci.com/user/docker/
-
-And to prevent to do a new checkout of the source code in the Docker image, you can copy the code into the container via `tar` (see https://docs.docker.com/engine/reference/commandline/cp/).
-To execute your CI script, use `docker exec` with the container name.
-
-Example:
-
-```
-# .travis.yml
-dist: bionic
-
-services:
-  - docker
-
-env:
-  - DOCKER_IMAGE=mobiledevops/android-sdk-image:37.0.0
-
-before_install:
-  - docker pull $DOCKER_IMAGE
-  - docker run --name android_ci -t -d $DOCKER_IMAGE /bin/sh
-  - tar Ccf . - . | docker exec -i android_ci tar Cxf /home/mobiledevops/app -
-
-script:
-  - docker exec android_ci ./gradlew clean assembleRelease
-```
-Example Project: https://github.com/mobiledevops/android-ci-demo
-
-### GitLab CI
-
-GitLab CI/CD supports to run jobs on provided Docker images: https://docs.gitlab.com/runner/executors/docker.html
-
-Therefore you execute your CI script directly in the container.
-
-Example:
-
-```
+```yaml
 # .gitlab-ci.yml
 image: mobiledevops/android-sdk-image:37.0.0
 
 stages:
-    - build
+  - build
 
 release_build:
-    stage: build
-    tags:
-      - shared
-    script:
-        - ./gradlew clean assembleRelease
+  stage: build
+  script:
+    - ./gradlew assembleRelease
 ```
 
-Example Project: https://gitlab.com/mobiledevops/android-ci-demo
+[Docker executor](https://docs.gitlab.com/runner/executors/docker/) · [Example project](https://gitlab.com/mobiledevops/android-ci-demo)
+
+### CircleCI
+
+```yaml
+# .circleci/config.yml
+version: 2.1
+
+jobs:
+  build:
+    docker:
+      - image: mobiledevops/android-sdk-image:37.0.0
+    steps:
+      - checkout
+      - run:
+          name: Android build
+          command: ./gradlew assembleRelease
+
+workflows:
+  build:
+    jobs:
+      - build
+```
+
+[Docker execution environment](https://circleci.com/docs/guides/execution-managed/using-docker/) · [Example project](https://github.com/mobiledevops/android-ci-demo)
+
+### Travis CI
+
+Travis CI can't run a job directly in a Docker image, so start the container yourself:
+
+```yaml
+# .travis.yml
+services:
+  - docker
+
+script:
+  - docker run --rm -v "$PWD:/home/mobiledevops/app" mobiledevops/android-sdk-image:37.0.0 ./gradlew assembleRelease
+```
+
+[Docker on Travis CI](https://docs.travis-ci.com/user/docker/) · [Example project](https://github.com/mobiledevops/android-ci-demo)
+
+## Choose the Java version
+
+The Gradle version in your `gradle/wrapper/gradle-wrapper.properties` determines the Java version you need:
+
+| Gradle wrapper | Java | What to do |
+|---|---|---|
+| 9.1 or newer | 25 | Nothing, this is the default |
+| 8.5 to 9.0 | 21 | Set `JAVA_HOME=/usr/lib/jvm/jdk-21` |
+| Older than 8.5 | 17 | Use the older image tag `34.0.0-jdk17` (API level 34) |
+
+For example, with `docker run`:
+
+```sh
+docker run --rm -e JAVA_HOME=/usr/lib/jvm/jdk-21 \
+  -v "$PWD:/home/mobiledevops/app" \
+  mobiledevops/android-sdk-image:37.0.0 \
+  ./gradlew assembleRelease
+```
+
+## Add more SDK packages
+
+The SDK licenses are already accepted. The Android Gradle Plugin therefore downloads missing Build Tools and platforms during the build.
+
+To avoid the download in every build, create your own image:
+
+```dockerfile
+FROM mobiledevops/android-sdk-image:37.0.0
+
+RUN sdkmanager "ndk;29.0.14206865" "platforms;android-35"
+```
+
+`sdkmanager --list` shows all available packages.
+
+## Run it on arm64
+
+The image is available for `linux/amd64` and `linux/arm64`. Docker selects the right one for your machine.
+
+Google publishes some Linux tools only for x86_64: `aidl`, `zipalign`, `adb`, and the `aapt2` of Android Gradle Plugin versions below 9.5. The arm64 image contains the libraries for these tools, but your host has to emulate x86_64:
+
+- **Docker Desktop:** works by default.
+- **Linux on arm64:** install the emulation once with
+
+  ```sh
+  docker run --privileged --rm tonistiigi/binfmt --install amd64
+  ```
 
 ## Development
 
-`make test` builds the image and uses it to build the Android sample app in [test](test).
+| Command | Description |
+|---|---|
+| `make build` | Builds the image for your machine |
+| `make test` | Builds the image and uses it to build the [sample app](test) |
+| `make run` | Opens a shell in the image |
+| `make social-preview` | Renders the [image](docs/images/social-preview.html) at the top of this page with Google Chrome |
 
----
+Every pull request builds and tests the image on amd64 and arm64. Pushing a Git tag publishes the image to Docker Hub.
 
-[Contributing](.github/CONTRIBUTING.md)
+Contributions are welcome. Please read the [contributing guide](.github/CONTRIBUTING.md) and the [code of conduct](.github/CODE_OF_CONDUCT.md) first.
 
-[Code of Conduct](.github/CODE_OF_CONDUCT.md)
+## License
+
+[MIT](LICENSE)
